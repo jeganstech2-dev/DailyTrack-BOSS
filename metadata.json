@@ -1,0 +1,6 @@
+{
+  "name": "DailyTrack AI",
+  "description": "AI-powered daily habit tracker, smart reminder scheduler, social accountability network, real-time messaging, analytics, and monthly leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

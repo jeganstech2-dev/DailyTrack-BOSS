@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "PublicUser": {
+      "title": "PublicUser",
+      "description": "Public discoverable profile for username search, friend profiles, online status, and leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30, "pattern": "^[a-z0-9_]{3,30}$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 80000 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "onlineStatus": { "type": "string", "enum": ["online", "offline"] },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "shareCompletion": { "type": "boolean" },
+        "showOnlineStatus": { "type": "boolean" },
+        "showOnLeaderboard": { "type": "boolean" },
+        "todayCompletionPct": { "type": "integer" },
+        "todayCompletedCount": { "type": "integer" },
+        "todayTotalCount": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "fullName", "onlineStatus", "shareCompletion", "showOnlineStatus", "showOnLeaderboard", "todayCompletionPct", "todayCompletedCount", "todayTotalCount", "currentStreak", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Unique username reservation mapping lowercase username to owner uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "PrivateUserInfo": {
+      "title": "PrivateUserInfo",
+      "description": "Private PII and personal goals strictly isolated to the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "personalGoals": { "type": "string", "maxLength": 500 },
+        "dailyWaterTargetLiters": { "type": "number" },
+        "screenTimeLimitHours": { "type": "number" },
+        "wakeUpTime": { "type": "string", "maxLength": 10 },
+        "sleepTime": { "type": "string", "maxLength": 10 },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "fcmToken": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "theme", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A daily habit owned by a user with customizable target and schedule.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "enum": ["health", "focus", "learning", "wellness", "productivity"] },
+        "targetValue": { "type": "number" },
+        "targetUnit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "scheduledTime": { "type": "string", "maxLength": 10 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "category", "targetValue", "targetUnit", "sortOrder", "isActive", "isDefault", "createdAt", "updatedAt"]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Historical daily completion record keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "monthKey": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$", "maxLength": 7 },
+        "completedHabitIds": { "type": "array" },
+        "completedCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "completionPct": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "monthKey", "completedHabitIds", "completedCount", "totalCount", "completionPct", "updatedAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Customizable daily notification reminder slot.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "time": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "maxLength": 5 },
+        "period": { "type": "string", "enum": ["morning", "afternoon", "night"] },
+        "enabled": { "type": "boolean" },
+        "messageTemplate": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "label", "time", "period", "enabled", "createdAt", "updatedAt"]
+    },
+    "NotificationConfig": {
+      "title": "NotificationConfig",
+      "description": "Global notification toggles and FCM status for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pushEnabled": { "type": "boolean" },
+        "soundEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "pushEnabled", "soundEnabled", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend request, accepted friendship, or block state between two users.",
+      "type": "object",
+      "properties": {
+        "users": { "type": "array" },
+        "userA": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userB": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "blocked"] },
+        "blockedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["users", "userA", "userB", "requesterId", "recipientId", "status", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "1-to-1 private chat metadata between two accepted friends.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array" },
+        "userA": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userB": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadCountA": { "type": "integer" },
+        "unreadCountB": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "userA", "userB", "unreadCountA", "unreadCountB", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside an accepted friendship chat.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "recipientId", "text", "read", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Monthly ranking record for a user computed from actual saved daily logs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 80000 },
+        "monthKey": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$", "maxLength": 7 },
+        "completionPct": { "type": "integer" },
+        "consistencyScore": { "type": "integer" },
+        "totalCompleted": { "type": "integer" },
+        "activeDays": { "type": "integer" },
+        "visible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "fullName", "monthKey", "completionPct", "consistencyScore", "totalCompleted", "activeDays", "visible", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/publicUsers/{uid}": {
+      "schema": { "$ref": "#/entities/PublicUser" },
+      "description": "Public discoverable user profiles without PII."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Atomic unique username registry."
+    },
+    "/users/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateUserInfo" },
+      "description": "Private PII and user configuration isolated per owner."
+    },
+    "/users/{uid}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User daily habits."
+    },
+    "/users/{uid}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "Historical daily completion logs keyed by YYYY-MM-DD."
+    },
+    "/users/{uid}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "User smart notification reminder slots."
+    },
+    "/users/{uid}/notificationSettings/{docId}": {
+      "schema": { "$ref": "#/entities/NotificationConfig" },
+      "description": "User global notification settings."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Friendship and request records keyed by sorted uidA_uidB."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Chat threads keyed by sorted uidA_uidB."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private 1-to-1 messages gated on accepted friendship."
+    },
+    "/monthlyLeaderboard/{monthKey}/entries/{uid}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Monthly ranking entries per monthKey (YYYY-MM)."
+    }
+  }
+}
